@@ -1,0 +1,12 @@
+{
+  "title": "Series 04 29.11.26 testing sps4",
+  "frames": 61,
+  "width": 1980,
+  "height": 1080,
+  "mobile": { "width": 1080, "height": 590 },
+  "ext": "webp",
+  "bg": "#ffffff",
+  "scroll": 300,
+
+  "updated": "2026-11-29-1540"
+}
