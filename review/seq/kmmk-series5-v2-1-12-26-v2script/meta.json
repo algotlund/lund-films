@@ -1,0 +1,12 @@
+{
+  "title": "Series 05 v2 1.12.26 testing v2 script",
+  "frames": 71,
+  "width": 1980,
+  "height": 1080,
+  "mobile": { "width": 1080, "height": 590 },
+  "ext": "webp",
+  "bg": "#ffffff",
+  "scroll": 300,
+
+  "updated": "2026-12-01-1242"
+}
