@@ -126,9 +126,10 @@
   // Phrases and animation take turns: while a phrase is on screen (above
   // the cables) the animation holds still; then the phrase leaves and the
   // next part of the animation plays. The cables stay visible throughout.
-  var cableTrack = $('.cable-hero-track');
-  if (cableTrack) {
-    var cc = $('.cable-canvas'), stage = $('.cable-hero-stage');
+  // Every .cable-hero-track on the page runs on its own, so several scroll
+  // animations can follow each other (All Series page).
+  $$('.cable-hero-track').forEach(function (cableTrack) {
+    var cc = $('.cable-canvas', cableTrack), stage = $('.cable-hero-stage', cableTrack);
     var phrases = $$('.phrase', stage);
     var story = cc.dataset.story.split(',').map(function (part) {
       var kv = part.trim().split(':'), w = +kv[1];
@@ -192,9 +193,22 @@
     stage.appendChild(counter);
     var pad = function (x) { return ('000' + x).slice(-4); };
     cc.onFrame = function (f, last) { counter.textContent = 'Frame ' + pad(f) + ' / ' + pad(last); };
-    var cable = sequence(cc, function () { cable.draw(Math.round(cablePos)); });
+    // Frames start loading once the section is within two screens of view
+    var cable = null;
+    function start() {
+      if (cable) return;
+      cable = sequence(cc, function () { cable.draw(Math.round(cablePos)); });
+      if (reduced) { cablePos = cable.n - 1; cable.draw(cablePos); }
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (e) {
+        if (e[0].isIntersecting) { io.disconnect(); start(); kick(); }
+      }, { rootMargin: '200% 0px 200% 0px' });
+      io.observe(cableTrack);
+    } else start();
     function tick() {
       cableRaf = 0;
+      if (!cable) return;
       var p = Math.min(1, Math.max(0, -cableTrack.getBoundingClientRect().top / (cableTrack.offsetHeight - stage.offsetHeight)));
       var st = storyAt(p);
       showPhrases(st);
@@ -205,10 +219,9 @@
       if (cablePos !== target) cableRaf = requestAnimationFrame(tick);
     }
     function kick() { if (!cableRaf) cableRaf = requestAnimationFrame(tick); }
-    if (reduced) { cablePos = cable.n - 1; cable.draw(cablePos); }
-    else { window.addEventListener('scroll', kick, { passive: true }); kick(); }
-    window.addEventListener('resize', function () { fitCanvas(); cable.draw(Math.round(cablePos), true); kick(); });
-  }
+    if (!reduced) { window.addEventListener('scroll', kick, { passive: true }); kick(); }
+    window.addEventListener('resize', function () { fitCanvas(); if (cable) cable.draw(Math.round(cablePos), true); kick(); });
+  });
 
   // ---------- Vertical series dots (SP Cables) ----------
   var seriesNav = $('.series-dots');
