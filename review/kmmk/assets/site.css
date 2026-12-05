@@ -59,12 +59,36 @@ main { padding-top: var(--nav-h); }
   transition: background 0.3s, color 0.3s;
 }
 .nav.dark { background: rgba(0, 0, 0, 0.72); color: var(--white); }
-.nav .wrap { max-width: 1380px; height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
+.nav .wrap { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
 .logo { font-weight: 700; font-size: 20px; letter-spacing: 0.1em; }
 .nav-links { display: flex; gap: 24px; font-size: 13px; letter-spacing: -0.01em; }
 .nav-links a { opacity: 0.72; transition: opacity 0.2s; white-space: nowrap; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { opacity: 1; }
 .nav-links a[aria-current="page"] { font-weight: 600; }
+/* Grouped pages (Scroll Animations, Polished Versions): drop-down on hover or click */
+.nav-group { position: relative; display: flex; align-items: center; }
+.nav-group-btn {
+  font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  opacity: 0.72; transition: opacity 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-group-btn::after { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.nav-group:hover .nav-group-btn, .nav-group.open .nav-group-btn, .nav-group.current .nav-group-btn { opacity: 1; }
+.nav-group.current .nav-group-btn { font-weight: 600; }
+.nav-menu {
+  position: absolute; top: calc(100% + 14px); left: -12px; min-width: 170px; padding: 6px;
+  display: flex; flex-direction: column;
+  background: rgba(255, 255, 255, 0.97); color: var(--black); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+/* Invisible bridge so the menu stays open while the pointer moves down to it */
+.nav-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+/* The last group sits at the right edge, so its menu opens leftwards */
+.nav-group:last-child .nav-menu { left: auto; right: -12px; }
+.nav-group:hover .nav-menu, .nav-group.open .nav-menu { opacity: 1; visibility: visible; transform: none; }
+.nav-menu a { padding: 8px 10px; border-radius: 8px; opacity: 0.8; }
+.nav-menu a:hover { opacity: 1; background: rgba(0, 0, 0, 0.05); }
+.nav.dark .nav-menu { background: rgba(24, 24, 24, 0.97); color: var(--white); }
+.nav.dark .nav-menu a:hover { background: rgba(255, 255, 255, 0.08); }
 .nav-toggle { display: none; background: none; border: 0; width: 40px; height: 40px; margin-right: -10px; cursor: pointer; }
 .nav-toggle span { display: block; width: 17px; height: 1.5px; background: currentColor; margin: 5px auto; transition: transform 0.3s; }
 .nav.open .nav-toggle span:first-child { transform: translateY(3.25px) rotate(45deg); }
@@ -283,8 +307,8 @@ footer a:hover { color: var(--white); }
 .d1 { transition-delay: 0.08s; } .d2 { transition-delay: 0.16s; } .d3 { transition-delay: 0.24s; }
 
 /* ---------------- Responsive ---------------- */
-/* The menu folds into the menu button below 1290px */
-@media (max-width: 1290px) {
+/* The menu folds into the menu button below 800px */
+@media (max-width: 800px) {
   .nav-links {
     /* The nav's backdrop-filter makes it the containing block, so size explicitly */
     position: fixed; top: calc(var(--nav-h) + env(safe-area-inset-top)); left: 0; right: 0;
@@ -298,6 +322,16 @@ footer a:hover { color: var(--white); }
   .nav.dark .nav-links { background: var(--black); color: var(--white); }
   .nav-links a { padding: 10px 0; opacity: 1; }
   .nav.open .nav-links { opacity: 1; visibility: visible; transform: none; }
+  .nav-links { overflow-y: auto; padding-bottom: 120px; }
+  /* Groups become small headings with their pages listed under them */
+  .nav-group { display: block; }
+  .nav-group-btn { display: block; padding: 22px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.5; pointer-events: none; }
+  .nav-group-btn::after { content: none; }
+  .nav-group.current .nav-group-btn { opacity: 0.5; }
+  .nav-menu, .nav.dark .nav-menu { position: static; opacity: 1; visibility: visible; transform: none; min-width: 0; padding: 0; background: none; color: inherit; box-shadow: none; border-radius: 0; }
+  .nav-menu::before { content: none; }
+  .nav-menu a { padding: 8px 0; font-size: 20px; opacity: 1; }
+  .nav-menu a:hover, .nav.dark .nav-menu a:hover { background: none; }
   .nav-toggle { display: block; }
 }
 @media (max-width: 960px) {

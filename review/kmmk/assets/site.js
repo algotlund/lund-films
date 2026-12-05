@@ -17,6 +17,28 @@
     $$('.nav-links a', nav).forEach(function (a) {
       if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
     });
+    // Drop-down groups: hover opens them with a mouse (CSS); a click or tap
+    // toggles them too, and a click elsewhere or Escape closes them
+    var groups = $$('.nav-group', nav);
+    function closeGroups(except) {
+      groups.forEach(function (g) {
+        if (g === except) return;
+        g.classList.remove('open');
+        $('.nav-group-btn', g).setAttribute('aria-expanded', 'false');
+      });
+    }
+    groups.forEach(function (g) {
+      var b = $('.nav-group-btn', g);
+      if ($('a[aria-current="page"]', g)) g.classList.add('current');
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = g.classList.toggle('open');
+        b.setAttribute('aria-expanded', String(open));
+        closeGroups(g);
+      });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.nav-group')) closeGroups(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeGroups(); });
   }
   var darks = $$('.black, footer');
   var corner = $('.corner-label');
