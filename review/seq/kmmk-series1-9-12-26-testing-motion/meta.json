@@ -1,0 +1,12 @@
+{
+  "title": "01 v2 polish testing motion",
+  "frames": 101,
+  "width": 396,
+  "height": 216,
+  "mobile": { "width": 396, "height": 216 },
+  "ext": "webp",
+  "bg": "#ffffff",
+  "scroll": 300,
+
+  "updated": "2026-12-10-1230"
+}
